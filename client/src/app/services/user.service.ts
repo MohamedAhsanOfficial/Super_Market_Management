@@ -5,7 +5,7 @@ import {Usecase} from '../entities/usecase';
 import {ResourceLink} from '../shared/resource-link';
 import {PageRequest} from '../shared/page-request';
 import {User, UserDataPage} from '../entities/user';
-import {Employee} from '../entities/employee';
+import {Employee, EmployeeDataPage} from '../entities/employee';
 
 @Injectable({
   providedIn: 'root'
@@ -76,9 +76,11 @@ export class UserService {
     return  employees.map((employee) => Object.assign(new Employee(), employee));
   }
 
-  async getAllNonUserEmployees(): Promise<Employee[]>{
-    const employees = await this.http.get<Employee[]>(ApiManager.getURL('users/nonuser/employees')).toPromise();
-    return  employees.map((employee) => Object.assign(new Employee(), employee));
+  async getAllNonUserEmployees(pageRequest: PageRequest): Promise<EmployeeDataPage>{
+    const url = pageRequest.getPageRequestURL('users/nonuser/employees');
+    const employeeDataPage = await this.http.get<EmployeeDataPage>(ApiManager.getURL(url)).toPromise();
+    employeeDataPage.content = employeeDataPage.content.map((employee) => Object.assign(new Employee(), employee));
+    return employeeDataPage;
   }
 
 }

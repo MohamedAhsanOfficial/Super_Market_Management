@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {Item} from '../../../../entities/item';
 import {Category} from '../../../../entities/category';
 import {Itemstatus} from '../../../../entities/itemstatus';
@@ -26,9 +27,9 @@ export class ItemUpdateFormComponent extends AbstractComponent implements OnInit
   selectedId: number;
   item: Item;
 
-  categories: Category[] = [];
+  categories = SearchableOptions.fromList<Category>(() => this.categoryservice.getAll());
   suppliers: Supplier[] = [];
-  itemstatuses: Itemstatus[] = [];
+  itemstatuses = SearchableOptions.fromList<Itemstatus>(() => this.itemstatusService.getAll());
 
   get descriptionField(): UntypedFormControl {
     return this.form.controls.description as UntypedFormControl;
@@ -150,16 +151,12 @@ export class ItemUpdateFormComponent extends AbstractComponent implements OnInit
     this.updatePrivileges();
     if (!this.privilege.update) { return; }
 
-    this.categoryservice.getAll().then((categories) => {
-      this.categories = categories;
-    }).catch((e) => {
+    this.categories.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
 
-    this.itemstatusService.getAll().then((itemstatueses) => {
-      this.itemstatuses = itemstatueses;
-    }).catch((e) => {
+    this.itemstatuses.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

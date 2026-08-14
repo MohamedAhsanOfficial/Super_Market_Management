@@ -6,7 +6,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {ItemService} from '../../../../../services/item.service';
 import {Saleitem} from '../../../../../entities/saleitem';
 import {AbstractSubFormComponent} from '../../../../../shared/ui-components/abstract-sub-form/abstract-sub-form.component';
-import {PageRequest} from '../../../../../shared/page-request';
+import {SearchableOptions} from '../../../../../shared/searchable-options';
 
 @Component({
   selector: 'app-saleitem-update-sub-form',
@@ -28,7 +28,7 @@ export class SaleitemUpdateSubFormComponent extends AbstractSubFormComponent<Sal
 
   hasValidations = false;
 
-  items: Item[] = [];
+  items = new SearchableOptions<Item>((pageRequest) => this.itemService.getAllBasic(pageRequest));
 
   form = new UntypedFormGroup({
     id: new UntypedFormControl(null),
@@ -80,14 +80,13 @@ export class SaleitemUpdateSubFormComponent extends AbstractSubFormComponent<Sal
   setUnitprice(): void{
     const selectedItemId = this.itemField.value;
     if (!selectedItemId) { return; }
-    const selectedItem = this.getObjectById(this.items, selectedItemId);
+    const selectedItem = this.items.select(selectedItemId);
+    if (!selectedItem) { return; }
     this.unitpriceField.patchValue(selectedItem.price.toFixed(2));
   }
 
   ngOnInit(): void {
-    this.itemService.getAllBasic(new PageRequest()).then((itemDataPage) => {
-      this.items = itemDataPage.content;
-    }).catch((e) => {
+    this.items.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
@@ -121,6 +120,8 @@ export class SaleitemUpdateSubFormComponent extends AbstractSubFormComponent<Sal
   }
 
   fillForm(dataItem: Saleitem): void {
+    // The item being edited may sit outside the first page, so pin it into the option list.
+    this.items.keepSelected(dataItem.item);
     this.idField.patchValue(dataItem.id);
     this.itemField.patchValue(dataItem.item.id);
     this.qtyField.patchValue(dataItem.qty);
@@ -148,7 +149,7 @@ export class SaleitemUpdateSubFormComponent extends AbstractSubFormComponent<Sal
 
     const dataItem: Saleitem = new Saleitem();
     dataItem.id = this.idField.value;
-    dataItem.item = this.getObjectById(this.items, this.itemField.value);
+    dataItem.item = this.items.getById(this.itemField.value);
     dataItem.qty = this.qtyField.value;
     dataItem.unitprice = this.unitpriceField.value;
 
@@ -169,7 +170,7 @@ export class SaleitemUpdateSubFormComponent extends AbstractSubFormComponent<Sal
   }
 
   checkQuantity(): boolean{
-    const item = this.getObjectById(this.items, this.itemField.value);
+    const item = this.items.getById(this.itemField.value);
     const givenQty = this.qtyField.value;
     if (givenQty > item.qty){
       this.qtyField.setErrors({quantityOverflow: 'Remaining quantity on the stock is ' + item.qty});

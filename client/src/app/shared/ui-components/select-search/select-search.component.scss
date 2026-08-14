@@ -1,0 +1,68 @@
+// The panel scrolls, so the search box is pinned to the top of it.
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: inherit;
+}
+
+.select-search {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  height: 44px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.28);
+  background: inherit;
+}
+
+.select-search-icon {
+  flex: 0 0 auto;
+  margin-right: 8px;
+  opacity: 0.6;
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+}
+
+.select-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+
+  &::placeholder {
+    opacity: 0.55;
+    color: inherit;
+  }
+}
+
+.select-search-clear {
+  flex: 0 0 auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  opacity: 0.6;
+
+  &:hover { opacity: 1; }
+
+  mat-icon {
+    font-size: 18px;
+    height: 18px;
+    width: 18px;
+  }
+}
+
+.select-search-status {
+  padding: 10px 16px;
+  opacity: 0.6;
+  font-size: 12px;
+}

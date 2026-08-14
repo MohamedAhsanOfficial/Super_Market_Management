@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {AbstractComponent} from '../../../../shared/abstract-component';
 import {Supplier} from '../../../../entities/supplier';
 import {Nametitle} from '../../../../entities/nametitle';
@@ -32,8 +33,8 @@ export class SupplierUpdateFormComponent extends AbstractComponent implements On
   selectedId: number;
   supplier: Supplier;
 
-  suppliertypes: Suppliertype[] = [];
-  supplierstatuses: Supplierstatus[] = [];
+  suppliertypes = SearchableOptions.fromList<Suppliertype>(() => this.suppliertypeService.getAll());
+  supplierstatuses = SearchableOptions.fromList<Supplierstatus>(() => this.supplierstatusService.getAll());
 
   form = new UntypedFormGroup({
     description: new UntypedFormControl(null, [
@@ -143,16 +144,12 @@ export class SupplierUpdateFormComponent extends AbstractComponent implements On
     this.updatePrivileges();
     if (!this.privilege.update) { return; }
 
-    this.suppliertypeService.getAll().then((suppliertypes) => {
-      this.suppliertypes = suppliertypes;
-    }).catch((e) => {
+    this.suppliertypes.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
 
-    this.supplierstatusService.getAll().then((supplierstatueses) => {
-      this.supplierstatuses = supplierstatueses;
-    }).catch((e) => {
+    this.supplierstatuses.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

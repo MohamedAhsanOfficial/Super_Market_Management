@@ -29,7 +29,8 @@
                 <mat-label>Filter by Employee</mat-label>
                 <mat-select [formControl]="employeeField" (ngModelChange)="loadData()">
                   <mat-option [value]="null" selected>Any Employee</mat-option>
-                  <mat-option *ngFor="let employee of employees" [value]="employee.id">{{employee.code}} - {{employee.callingname}}</mat-option>
+                  <app-select-search [source]="employees" placeholder="Type a code or name"></app-select-search>
+                  <mat-option *ngFor="let employee of employees.options" [value]="employee.id">{{employee.code}} - {{employee.callingname}}</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {AbstractComponent} from '../../../../shared/abstract-component';
 import {UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {ItemService} from '../../../../services/item.service';
@@ -21,7 +22,7 @@ import {PageRequest} from '../../../../shared/page-request';
 })
 export class ItemFormComponent extends AbstractComponent implements OnInit {
 
-  categories: Category[] = [];
+  categories = SearchableOptions.fromList<Category>(() => this.categoryService.getAll());
   suppliers: Supplier[] = [];
 
   get descriptionField(): UntypedFormControl {
@@ -123,9 +124,7 @@ export class ItemFormComponent extends AbstractComponent implements OnInit {
     this.updatePrivileges();
     if (!this.privilege.add) { return; }
 
-    this.categoryService.getAll().then((categories) => {
-      this.categories = categories;
-    }).catch((e) => {
+    this.categories.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

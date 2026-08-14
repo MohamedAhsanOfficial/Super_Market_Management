@@ -5,7 +5,7 @@ import {SalaryService} from '../../../../services/salary.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {Router} from '@angular/router';
 import {EmployeeService} from '../../../../services/employee.service';
-import {PageRequest} from '../../../../shared/page-request';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {LoggedUser} from '../../../../shared/logged-user';
 import {UsecaseList} from '../../../../usecase-list';
 import {Salary} from '../../../../entities/salary';
@@ -19,7 +19,8 @@ import {AbstractComponent} from '../../../../shared/abstract-component';
   styleUrls: ['./salary-form.component.scss']
 })
 export class SalaryFormComponent extends AbstractComponent implements OnInit {
-  employees: Employee[] = [];
+  employees = new SearchableOptions<Employee>(
+    (pageRequest) => this.employeeService.getAllBasic(pageRequest));
 
   form = new UntypedFormGroup({
     description: new UntypedFormControl(null, [
@@ -81,9 +82,7 @@ export class SalaryFormComponent extends AbstractComponent implements OnInit {
     this.updatePrivileges();
     if (!this.privilege.add) { return; }
 
-    this.employeeService.getAllBasic(new PageRequest()).then((employeeDataPage) => {
-      this.employees = employeeDataPage.content;
-    }).catch((e) => {
+    this.employees.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

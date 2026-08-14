@@ -60,6 +60,7 @@ import { ConfirmDialogComponent } from './shared/views/confirm-dialog/confirm-di
 import {MatTabsModule} from '@angular/material/tabs';
 import { DualListboxComponent } from './shared/ui-components/dual-listbox/dual-listbox.component';
 import {FileChooserComponent} from './shared/ui-components/file-chooser/file-chooser.component';
+import {SelectSearchComponent} from './shared/ui-components/select-search/select-search.component';
 import { ChangePhotoComponent } from './views/modules/user/change-photo/change-photo.component';
 import { MyAllNotificationComponent } from './views/modules/user/my-all-notification/my-all-notification.component';
 import {EmployeeTableComponent} from './views/modules/employee/employee-table/employee-table.component';
@@ -126,6 +127,7 @@ import {MatAutocompleteModule} from '@angular/material/autocomplete';
         LoadingComponent,
         ConfirmDialogComponent,
         DualListboxComponent,
+        SelectSearchComponent,
         ChangePhotoComponent,
         MyAllNotificationComponent,
         EmployeeTableComponent,

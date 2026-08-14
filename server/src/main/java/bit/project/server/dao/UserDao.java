@@ -4,8 +4,10 @@ import bit.project.server.entity.User;
 import bit.project.server.util.jpasupplement.CriteriaQuerySupplement;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import java.util.List;
 import bit.project.server.entity.Employee;
@@ -26,6 +28,15 @@ public interface UserDao extends JpaRepository<User, Integer>, CriteriaQuerySupp
 
     @Query("select new Employee(em.id, em.code, em.nametitle, em.callingname, em.photo) from Employee em where NOT EXISTS (select u from User u where u.employee.id = em.id)")
     List<Employee> findAllNonUserEmployees();
+
+    @Query("select new Employee(em.id, em.code, em.nametitle, em.callingname, em.photo) from Employee em " +
+            "where NOT EXISTS (select u from User u where u.employee.id = em.id)")
+    Page<Employee> findAllNonUserEmployees(Pageable pageable);
+
+    @Query("select new Employee(em.id, em.code, em.nametitle, em.callingname, em.photo) from Employee em " +
+            "where NOT EXISTS (select u from User u where u.employee.id = em.id) " +
+            "and (lower(em.code) like concat('%',:search,'%') or lower(em.callingname) like concat('%',:search,'%'))")
+    Page<Employee> searchAllNonUserEmployees(@Param("search") String search, Pageable pageable);
 
 
 }

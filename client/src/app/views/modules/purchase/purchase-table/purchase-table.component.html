@@ -29,7 +29,8 @@
                 <mat-label>Filter by Supplier</mat-label>
                 <mat-select [formControl]="supplierField" (ngModelChange)="loadData()">
                   <mat-option [value]="null" selected>Any Supplier</mat-option>
-                  <mat-option *ngFor="let supplier of suppliers" [value]="supplier.id">{{supplier.code}} - {{supplier.name}}</mat-option>
+                  <app-select-search [source]="suppliers" placeholder="Type a code or name"></app-select-search>
+                  <mat-option *ngFor="let supplier of suppliers.options" [value]="supplier.id">{{supplier.code}} - {{supplier.name}}</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>

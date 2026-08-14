@@ -10,6 +10,7 @@ import {LoggedUser} from '../../../../shared/logged-user';
 import {UsecaseList} from '../../../../usecase-list';
 import {DeleteConfirmDialogComponent} from '../../../../shared/views/delete-confirm-dialog/delete-confirm-dialog.component';
 import {Supplier} from '../../../../entities/supplier';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {SupplierService} from '../../../../services/supplier.service';
 
 
@@ -25,7 +26,8 @@ export class PurchaseTableComponent extends AbstractComponent implements OnInit 
   pageSize = 5;
   pageIndex = 0;
 
-  suppliers: Supplier[] = [];
+  suppliers = new SearchableOptions<Supplier>(
+    (pageRequest) => this.supplierService.getAllBasic(pageRequest));
 
   codeField = new UntypedFormControl();
   dateField = new UntypedFormControl();
@@ -42,6 +44,10 @@ export class PurchaseTableComponent extends AbstractComponent implements OnInit 
 
   async ngOnInit(): Promise<void> {
 
+    this.suppliers.init().catch((e) => {
+      console.log(e);
+      this.snackBar.open('Something is wrong', null, {duration: 2000});
+    });
     await this.loadData();
     this.refreshData();
   }
@@ -60,13 +66,6 @@ export class PurchaseTableComponent extends AbstractComponent implements OnInit 
     pageRequest.addSearchCriteria('code', this.codeField.value);
     pageRequest.addSearchCriteria('name', this.dateField.value);
     pageRequest.addSearchCriteria('supplier', this.supplierField.value);
-
-    this.supplierService.getAllBasic(new PageRequest()).then((supplierDataPage) => {
-      this.suppliers = supplierDataPage.content;
-    }).catch((e) => {
-      console.log(e);
-      this.snackBar.open('Something is wrong', null, {duration: 2000});
-    });
 
     this.purchaseService.getAll(pageRequest).then((page: PurchaseDataPage) => {
       this.purchaseDataPage = page;

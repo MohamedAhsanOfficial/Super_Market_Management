@@ -35,7 +35,8 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Category</mat-label>
             <mat-select formControlName="category" required>
-              <mat-option *ngFor="let category of categories" [value]="category.id">{{category.name}}</mat-option>
+              <app-select-search [source]="categories" placeholder="Type a category"></app-select-search>
+              <mat-option *ngFor="let category of categories.options" [value]="category.id">{{category.name}}</mat-option>
             </mat-select>
             <mat-error *ngIf="categoryField.invalid">
               <span *ngIf="categoryField.errors.required">Type is required</span>
@@ -103,7 +104,8 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Status</mat-label>
             <mat-select formControlName="itemstatus" required>
-              <mat-option *ngFor="let itemstatus of itemstatuses" [value]="itemstatus.id">{{itemstatus.name}}</mat-option>
+              <app-select-search [source]="itemstatuses" placeholder="Type a status"></app-select-search>
+              <mat-option *ngFor="let itemstatus of itemstatuses.options" [value]="itemstatus.id">{{itemstatus.name}}</mat-option>
             </mat-select>
             <mat-error *ngIf="itemstatusField.invalid">
               <span *ngIf="itemstatusField.errors.required">Status is required</span>

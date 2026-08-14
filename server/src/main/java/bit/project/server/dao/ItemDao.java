@@ -5,6 +5,7 @@ import bit.project.server.entity.Item;
 import bit.project.server.entity.Purchase;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,6 +20,12 @@ public interface ItemDao extends JpaRepository<Item, Integer>{
 
     @Query("select new Item (i.id,i.code,i.name,i.price, i.qty) from Item i")
     Page<Item> findAllBasic(PageRequest pageRequest);
+
+    @Query("select new Item (i.id,i.code,i.name,i.price, i.qty) from Item i " +
+            "where lower(i.code) like concat('%',:search,'%') " +
+            "or lower(i.name) like concat('%',:search,'%')")
+    Page<Item> searchAllBasic(@Param("search") String search, Pageable pageable);
+
     @Query(value = "select i.id from item i inner join itemsupplier isp on isp.item_id=i.id inner join supplier s on s.id = isp.supplier_id where s.id=:supplierId", nativeQuery = true)
     List<Tuple> findAllBasicBySupplier(@Param("supplierId") Integer supplierId);
 

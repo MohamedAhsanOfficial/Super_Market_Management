@@ -107,4 +107,16 @@ public class PageQuery {
     public boolean isEmptySearch(){
         return query.isEmpty();
     }
+
+    /**
+     * The free-text term typed into a searchable dropdown. Lower-cased and trimmed so it can go
+     * straight into a "like" query. Null when nothing was typed, which means "the first page of
+     * everything".
+     */
+    public String getSearchText(){
+        String value = query.get("searchText");
+        if(value == null) return null;
+        value = value.trim().toLowerCase();
+        return value.isEmpty() ? null : value;
+    }
 }

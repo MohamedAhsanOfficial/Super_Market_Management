@@ -6,7 +6,7 @@ import {Item} from '../../../../../entities/item';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatDialog} from '@angular/material/dialog';
 import {ItemService} from '../../../../../services/item.service';
-import {PageRequest} from '../../../../../shared/page-request';
+import {SearchableOptions} from '../../../../../shared/searchable-options';
 
 @Component({
   selector: 'app-purchaseitem-update-sub-form',
@@ -31,7 +31,7 @@ export class PurchaseitemUpdateSubFormComponent extends AbstractSubFormComponent
 
   hasValidations = false;
 
-  items: Item[] = [];
+  items = SearchableOptions.fromList<Item>(() => this.itemService.getAllBySupplier(this.supplierId));
 
   form = new UntypedFormGroup({
     id: new UntypedFormControl(null),
@@ -82,14 +82,13 @@ export class PurchaseitemUpdateSubFormComponent extends AbstractSubFormComponent
 
   setUnitprice(): void{
     const selectedItemId = this.itemField.value;
-    const selectedItem = this.getObjectById(this.items, selectedItemId);
+    const selectedItem = this.items.select(selectedItemId);
+    if (!selectedItem) { return; }
     this.unitpriceField.patchValue(selectedItem.price.toFixed(2));
   }
 
   ngOnInit(): void {
-    this.itemService.getAllBySupplier(this.supplierId).then((items) => {
-      this.items = items;
-    }).catch((e) => {
+    this.items.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
@@ -123,6 +122,8 @@ export class PurchaseitemUpdateSubFormComponent extends AbstractSubFormComponent
   }
 
   fillForm(dataItem: Purchaseitem): void {
+    // The item being edited may not match the current search, so pin it into the option list.
+    this.items.keepSelected(dataItem.item);
     this.idField.patchValue(dataItem.id);
     this.itemField.patchValue(dataItem.item.id);
     this.qtyField.patchValue(dataItem.qty);
@@ -150,7 +151,7 @@ export class PurchaseitemUpdateSubFormComponent extends AbstractSubFormComponent
 
     const dataItem: Purchaseitem = new Purchaseitem();
     dataItem.id = this.idField.value;
-    dataItem.item = this.getObjectById(this.items, this.itemField.value);
+    dataItem.item = this.items.getById(this.itemField.value);
     dataItem.qty = this.qtyField.value;
     dataItem.unitprice = this.unitpriceField.value;
 

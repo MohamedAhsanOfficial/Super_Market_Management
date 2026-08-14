@@ -66,7 +66,10 @@ public class RoleController {
     @GetMapping("/basic")
     public Page<Role> getAllBasic(PageQuery pageQuery, HttpServletRequest request){
         accessControlManager.authorize(request, "No privilege to get all roles' basic data", UsecaseList.SHOW_ALL_ROLES, UsecaseList.ADD_USER, UsecaseList.UPDATE_USER);
-        return roleDao.findAllBasic(PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT));
+        PageRequest pageRequest = PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT);
+        String search = pageQuery.getSearchText();
+        if(search == null) return roleDao.findAllBasic(pageRequest);
+        return roleDao.searchAllBasic(search, pageRequest);
     }
 
     @GetMapping("/{id}")

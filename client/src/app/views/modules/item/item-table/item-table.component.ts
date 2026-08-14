@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {AbstractComponent} from '../../../../shared/abstract-component';
 import {Item, ItemDataPage} from '../../../../entities/item';
 import {Itemstatus} from '../../../../entities/itemstatus';
@@ -26,8 +27,8 @@ export class ItemTableComponent extends AbstractComponent implements OnInit {
   pageSize = 5;
   pageIndex = 0;
 
-  categories: Category[] = [];
-  itemstatuses: Itemstatus[] = [];
+  categories = SearchableOptions.fromList<Category>(() => this.categoryService.getAll());
+  itemstatuses = SearchableOptions.fromList<Itemstatus>(() => this.itemstatusService.getAll());
 
   codeField = new UntypedFormControl();
   nameField = new UntypedFormControl();
@@ -66,16 +67,12 @@ export class ItemTableComponent extends AbstractComponent implements OnInit {
     pageRequest.addSearchCriteria('category', this.categoryField.value);
     pageRequest.addSearchCriteria('itemstatus', this.itemstatusField.value);
 
-    this.itemstatusService.getAll().then((itemstatuses) => {
-      this.itemstatuses = itemstatuses;
-    }).catch((e) => {
+    this.itemstatuses.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
 
-    this.categoryService.getAll().then((categories) => {
-      this.categories = categories;
-    }).catch((e) => {
+    this.categories.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

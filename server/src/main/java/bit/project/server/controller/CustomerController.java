@@ -92,7 +92,10 @@ public class CustomerController {
     @GetMapping("/basic")
     public Page<Customer> getAllBasic(PageQuery pageQuery, HttpServletRequest request){
         accessControlManager.authorize(request, "No privilege to get all customers' basic data", UsecaseList.SHOW_ALL_CUSTOMERS);
-        return customerDao.findAllBasic(PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT));
+        PageRequest pageRequest = PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT);
+        String search = pageQuery.getSearchText();
+        if(search == null) return customerDao.findAllBasic(pageRequest);
+        return customerDao.searchAllBasic(search, pageRequest);
     }
 
     @GetMapping("/{id}")

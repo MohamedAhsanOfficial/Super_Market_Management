@@ -6,7 +6,7 @@ import {SalaryService} from '../../../../services/salary.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ActivatedRoute, Router} from '@angular/router';
 import {EmployeeService} from '../../../../services/employee.service';
-import {PageRequest} from '../../../../shared/page-request';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {LoggedUser} from '../../../../shared/logged-user';
 import {UsecaseList} from '../../../../usecase-list';
 import {DateHelper} from '../../../../shared/date-helper';
@@ -23,7 +23,8 @@ export class SalaryUpdateFormComponent extends AbstractComponent implements OnIn
   selectedId: number;
   salary: Salary;
 
-  employees: Employee[] = [];
+  employees = new SearchableOptions<Employee>(
+    (pageRequest) => this.employeeService.getAllBasic(pageRequest));
 
   form = new UntypedFormGroup({
     description: new UntypedFormControl(null, [
@@ -98,9 +99,7 @@ export class SalaryUpdateFormComponent extends AbstractComponent implements OnIn
     this.updatePrivileges();
     if (!this.privilege.update) { return; }
 
-    this.employeeService.getAllBasic(new PageRequest()).then((employeeDataPage) => {
-      this.employees = employeeDataPage.content;
-    }).catch((e) => {
+    this.employees.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
@@ -124,6 +123,8 @@ export class SalaryUpdateFormComponent extends AbstractComponent implements OnIn
   }
 
   setValues(): void{
+    // The record's own employee may fall outside the first page of options.
+    this.employees.keepSelected(this.salary.employee);
     if (this.descriptionField.pristine) { this.descriptionField.setValue(this.salary.description); }
     if (this.dateField.pristine) { this.dateField.setValue(this.salary.date); }
     if (this.employeeField.pristine) { this.employeeField.setValue(this.salary.employee.id); }

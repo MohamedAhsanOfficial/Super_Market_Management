@@ -14,7 +14,10 @@
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Supplier</mat-label>
                 <mat-select [disabled]="supplierField.value!=null" formControlName="supplier" required [disabled] = "isLate">
-                  <mat-option *ngFor="let supplier of suppliers" [value]="supplier.id">{{supplier.code}} - {{supplier.name}}</mat-option>
+                  <app-select-search [source]="suppliers" placeholder="Type a code or name"></app-select-search>
+                  <ng-container *ngFor="let supplier of suppliers.options">
+                    <mat-option *ngIf="supplier.supplierstatus.id === 1" [value]="supplier.id">{{supplier.code}} - {{supplier.name}}</mat-option>
+                  </ng-container>
                 </mat-select>
                 <mat-error *ngIf="supplierField.invalid">
                   <span *ngIf="supplierField.errors.required">Supplier is required</span>

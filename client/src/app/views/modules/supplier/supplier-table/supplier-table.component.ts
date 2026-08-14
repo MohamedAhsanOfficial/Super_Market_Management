@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {AbstractComponent} from '../../../../shared/abstract-component';
 import {Supplier, SupplierDataPage} from '../../../../entities/supplier';
 import {Supplierstatus} from '../../../../entities/supplierstatus';
@@ -26,8 +27,8 @@ export class SupplierTableComponent extends AbstractComponent implements OnInit 
   pageSize = 5;
   pageIndex = 0;
 
-  suppliertypes: Suppliertype[] = [];
-  supplierstatuses: Supplierstatus[] = [];
+  suppliertypes = SearchableOptions.fromList<Suppliertype>(() => this.suppliertypeService.getAll());
+  supplierstatuses = SearchableOptions.fromList<Supplierstatus>(() => this.supplierstatusService.getAll());
 
   codeField = new UntypedFormControl();
   nameField = new UntypedFormControl();
@@ -66,16 +67,12 @@ export class SupplierTableComponent extends AbstractComponent implements OnInit 
     pageRequest.addSearchCriteria('suppliertype', this.suppliertypeField.value);
     pageRequest.addSearchCriteria('supplierstatus', this.supplierstatusField.value);
 
-    this.supplierstatusService.getAll().then((supplierstatuses) => {
-      this.supplierstatuses = supplierstatuses;
-    }).catch((e) => {
+    this.supplierstatuses.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
 
-    this.suppliertypeService.getAll().then((suppliertypes) => {
-      this.suppliertypes = suppliertypes;
-    }).catch((e) => {
+    this.suppliertypes.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

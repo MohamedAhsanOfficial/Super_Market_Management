@@ -10,7 +10,7 @@ import {Purchase} from '../../../../entities/purchase';
 import {ResourceLink} from '../../../../shared/resource-link';
 import {Supplier} from '../../../../entities/supplier';
 import {SupplierService} from '../../../../services/supplier.service';
-import {PageRequest} from '../../../../shared/page-request';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {DateHelper} from '../../../../shared/date-helper';
 import {PurchaseitemSubFormComponent} from './purchaseitem-sub-form/purchaseitem-sub-form.component';
 
@@ -23,7 +23,8 @@ export class PurchaseFormComponent extends AbstractComponent implements OnInit {
 
   @ViewChild(PurchaseitemSubFormComponent) purchaseitemSubForm: PurchaseitemSubFormComponent;
 
-  suppliers: Supplier[] = [];
+  suppliers = new SearchableOptions<Supplier>(
+    (pageRequest) => this.supplierService.getAllBasic(pageRequest));
 
   form = new UntypedFormGroup({
     description: new UntypedFormControl(null, [
@@ -83,11 +84,7 @@ export class PurchaseFormComponent extends AbstractComponent implements OnInit {
     this.updatePrivileges();
     if (!this.privilege.add) { return; }
 
-    this.supplierService.getAllBasic(new PageRequest()).then((supplierDataPage) => {
-      this.suppliers = supplierDataPage.content.filter((supplier) => {
-        return supplier.supplierstatus.id === 1;
-      });
-    }).catch((e) => {
+    this.suppliers.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

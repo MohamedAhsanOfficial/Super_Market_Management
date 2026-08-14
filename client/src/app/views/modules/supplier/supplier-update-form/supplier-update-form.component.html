@@ -35,7 +35,8 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Type</mat-label>
             <mat-select formControlName="suppliertype" required>
-              <mat-option *ngFor="let suppliertype of suppliertypes" [value]="suppliertype.id">{{suppliertype.name}}</mat-option>
+              <app-select-search [source]="suppliertypes" placeholder="Type a type"></app-select-search>
+              <mat-option *ngFor="let suppliertype of suppliertypes.options" [value]="suppliertype.id">{{suppliertype.name}}</mat-option>
             </mat-select>
             <mat-error *ngIf="suppliertypeField.invalid">
               <span *ngIf="suppliertypeField.errors.required">Type is required</span>
@@ -121,7 +122,8 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Status</mat-label>
             <mat-select formControlName="supplierstatus" required>
-              <mat-option *ngFor="let supplierstatus of supplierstatuses" [value]="supplierstatus.id">{{supplierstatus.name}}</mat-option>
+              <app-select-search [source]="supplierstatuses" placeholder="Type a status"></app-select-search>
+              <mat-option *ngFor="let supplierstatus of supplierstatuses.options" [value]="supplierstatus.id">{{supplierstatus.name}}</mat-option>
             </mat-select>
             <mat-error *ngIf="supplierstatusField.invalid">
               <span *ngIf="supplierstatusField.errors.required">Status is required</span>

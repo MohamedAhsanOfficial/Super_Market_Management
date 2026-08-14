@@ -108,9 +108,12 @@ public class UserController {
     }
 
     @GetMapping("/nonuser/employees")
-    public List<Employee> getAllNonUserEmployees(HttpServletRequest request){
+    public Page<Employee> getAllNonUserEmployees(PageQuery pageQuery, HttpServletRequest request){
         accessControlManager.authorize(request, "No privilege to get non user employees",  UsecaseList.ADD_USER);
-        return userDao.findAllNonUserEmployees();
+        PageRequest pageRequest = PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT);
+        String search = pageQuery.getSearchText();
+        if(search == null) return userDao.findAllNonUserEmployees(pageRequest);
+        return userDao.searchAllNonUserEmployees(search, pageRequest);
     }
 
     @PostMapping

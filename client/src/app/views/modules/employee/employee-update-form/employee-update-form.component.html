@@ -13,7 +13,8 @@
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Title</mat-label>
                 <mat-select formControlName="nametitle" required>
-                  <mat-option *ngFor="let nametitle of nametitles" [value]="nametitle.id">{{nametitle.name}}</mat-option>
+                  <app-select-search [source]="nametitles" placeholder="Type a title"></app-select-search>
+                  <mat-option *ngFor="let nametitle of nametitles.options" [value]="nametitle.id">{{nametitle.name}}</mat-option>
                 </mat-select>
                 <mat-error *ngIf="nametitleField.invalid">
                   <span *ngIf="nametitleField.errors.required">Title is required</span>
@@ -42,7 +43,8 @@
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Civilstatus</mat-label>
                 <mat-select formControlName="civilstatus" >
-                  <mat-option *ngFor="let civilstatus of civilstatuses" [value]="civilstatus.id">{{civilstatus.name}}</mat-option>
+                  <app-select-search [source]="civilstatuses" placeholder="Type a status"></app-select-search>
+                  <mat-option *ngFor="let civilstatus of civilstatuses.options" [value]="civilstatus.id">{{civilstatus.name}}</mat-option>
                 </mat-select>
                 <mat-error *ngIf="civilstatusField.invalid">
                   <span *ngIf="civilstatusField.errors.server">{{civilstatusField.errors.server.join(', ')}}</span>
@@ -95,7 +97,8 @@
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Gender</mat-label>
                 <mat-select formControlName="gender" required>
-                  <mat-option *ngFor="let gender of genders" [value]="gender.id">{{gender.name}}</mat-option>
+                  <app-select-search [source]="genders" placeholder="Type a gender"></app-select-search>
+                  <mat-option *ngFor="let gender of genders.options" [value]="gender.id">{{gender.name}}</mat-option>
                 </mat-select>
                 <mat-error *ngIf="genderField.invalid">
                   <span *ngIf="genderField.errors.required">Gender is required</span>
@@ -182,7 +185,8 @@
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Designation</mat-label>
                 <mat-select formControlName="designation" required>
-                  <mat-option *ngFor="let designation of designations" [value]="designation.id">{{designation.name}}</mat-option>
+                  <app-select-search [source]="designations" placeholder="Type a designation"></app-select-search>
+                  <mat-option *ngFor="let designation of designations.options" [value]="designation.id">{{designation.name}}</mat-option>
                 </mat-select>
                 <mat-error *ngIf="designationField.invalid">
                   <span *ngIf="designationField.errors.required">Designation is required</span>
@@ -208,7 +212,8 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Status</mat-label>
             <mat-select formControlName="employeestatus" required>
-              <mat-option *ngFor="let employeestatus of employeestatuses" [value]="employeestatus.id">{{employeestatus.name}}</mat-option>
+              <app-select-search [source]="employeestatuses" placeholder="Type a status"></app-select-search>
+              <mat-option *ngFor="let employeestatus of employeestatuses.options" [value]="employeestatus.id">{{employeestatus.name}}</mat-option>
             </mat-select>
             <mat-error *ngIf="employeestatusField.invalid">
               <span *ngIf="employeestatusField.errors.required">Status is required</span>

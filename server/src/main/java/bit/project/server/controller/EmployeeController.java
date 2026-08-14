@@ -98,7 +98,10 @@ public class EmployeeController{
     @GetMapping("/basic")
     public Page<Employee> getAllBasic(PageQuery pageQuery, HttpServletRequest request){
         accessControlManager.authorize(request, "No privilege to get all employees' basic data", UsecaseList.SHOW_ALL_EMPLOYEES);
-        return employeeDao.findAllBasic(PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT));
+        PageRequest pageRequest = PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT);
+        String search = pageQuery.getSearchText();
+        if(search == null) return employeeDao.findAllBasic(pageRequest);
+        return employeeDao.searchAllBasic(search, pageRequest);
     }
 
     @GetMapping("/{id}")

@@ -23,7 +23,8 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Roles</mat-label>
             <mat-select formControlName="roles" required multiple>
-              <mat-option *ngFor="let role of roles" [value]="role.id">
+              <app-select-search [source]="roles" placeholder="Type a role name"></app-select-search>
+              <mat-option *ngFor="let role of roles.options" [value]="role.id">
                 {{role.name}}
               </mat-option>
             </mat-select>

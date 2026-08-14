@@ -9,7 +9,7 @@ import {UsecaseList} from '../../../../usecase-list';
 import {ResourceLink} from '../../../../shared/resource-link';
 import {Supplier} from '../../../../entities/supplier';
 import {SupplierService} from '../../../../services/supplier.service';
-import {PageRequest} from '../../../../shared/page-request';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {DateHelper} from '../../../../shared/date-helper';
 import {AbstractComponent} from '../../../../shared/abstract-component';
 import {PurchaseitemUpdateSubFormComponent} from './purchaseitem-update-sub-form/purchaseitem-update-sub-form.component';
@@ -26,7 +26,8 @@ export class PurchaseUpdateFormComponent extends AbstractComponent implements On
   selectedId: number;
   purchase: Purchase;
 
-  suppliers: Supplier[] = [];
+  suppliers = new SearchableOptions<Supplier>(
+    (pageRequest) => this.supplierService.getAllBasic(pageRequest));
 
   form = new UntypedFormGroup({
     description: new UntypedFormControl(null, [
@@ -98,11 +99,7 @@ export class PurchaseUpdateFormComponent extends AbstractComponent implements On
     this.updatePrivileges();
     if (!this.privilege.update) { return; }
 
-    this.supplierService.getAllBasic(new PageRequest()).then((supplierDataPage) => {
-      this.suppliers = supplierDataPage.content.filter((supplier) => {
-        return supplier.supplierstatus.id === 1;
-      });
-    }).catch((e) => {
+    this.suppliers.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
@@ -126,6 +123,8 @@ export class PurchaseUpdateFormComponent extends AbstractComponent implements On
   }
 
   setValues(): void{
+    // The record's own supplier may fall outside the first page of options.
+    this.suppliers.keepSelected(this.purchase.supplier);
     if (this.descriptionField.pristine) { this.descriptionField.setValue(this.purchase.description); }
     if (this.dateField.pristine) { this.dateField.setValue(this.purchase.date); }
     if (this.supplierField.pristine) { this.supplierField.setValue(this.purchase.supplier.id); }

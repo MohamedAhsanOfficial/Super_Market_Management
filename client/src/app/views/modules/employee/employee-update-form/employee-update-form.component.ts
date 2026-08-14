@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -30,11 +31,11 @@ export class EmployeeUpdateFormComponent extends AbstractComponent implements On
   selectedId: number;
   employee: Employee;
 
-  nametitles: Nametitle[] = [];
-  civilstatuses: Civilstatus[] = [];
-  genders: Gender[] = [];
-  designations: Designation[] = [];
-  employeestatuses: Employeestatus[] = [];
+  nametitles = SearchableOptions.fromList<Nametitle>(() => this.nametitleService.getAll());
+  civilstatuses = SearchableOptions.fromList<Civilstatus>(() => this.civilstatusService.getAll());
+  genders = SearchableOptions.fromList<Gender>(() => this.genderService.getAll());
+  designations = SearchableOptions.fromList<Designation>(() => this.designationService.getAll());
+  employeestatuses = SearchableOptions.fromList<Employeestatus>(() => this.employeestatusService.getAll());
 
   form = new UntypedFormGroup({
     nametitle: new UntypedFormControl(null, [
@@ -191,33 +192,23 @@ export class EmployeeUpdateFormComponent extends AbstractComponent implements On
     this.updatePrivileges();
     if (!this.privilege.update) { return; }
 
-    this.nametitleService.getAll().then((nametitles) => {
-      this.nametitles = nametitles;
-    }).catch((e) => {
+    this.nametitles.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
-    this.civilstatusService.getAll().then((civilstatuses) => {
-      this.civilstatuses = civilstatuses;
-    }).catch((e) => {
+    this.civilstatuses.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
-    this.genderService.getAll().then((genders) => {
-      this.genders = genders;
-    }).catch((e) => {
+    this.genders.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
-    this.designationService.getAll().then((designations) => {
-      this.designations = designations;
-    }).catch((e) => {
+    this.designations.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
-    this.employeestatusService.getAll().then((employeestatuses) => {
-      this.employeestatuses = employeestatuses;
-    }).catch((e) => {
+    this.employeestatuses.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

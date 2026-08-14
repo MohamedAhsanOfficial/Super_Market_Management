@@ -6,7 +6,7 @@ import {LoggedUser} from '../../../../shared/logged-user';
 import {UsecaseList} from '../../../../usecase-list';
 import {ResourceLink} from '../../../../shared/resource-link';
 import {AbstractComponent} from '../../../../shared/abstract-component';
-import {PageRequest} from '../../../../shared/page-request';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {User} from '../../../../entities/user';
 import {UserService} from '../../../../services/user.service';
 import {Role, RoleDataPage} from '../../../../entities/role';
@@ -22,7 +22,8 @@ export class UserUpdateFormComponent extends AbstractComponent implements OnInit
   selectedId: number;
   user: User;
 
-  roles: Role[] = [];
+  roles = new SearchableOptions<Role>(
+    (pageRequest) => this.roleService.getAllBasic(pageRequest));
 
   get displayName(): string{
     return User.getDisplayName(this.user);
@@ -58,9 +59,7 @@ export class UserUpdateFormComponent extends AbstractComponent implements OnInit
 
   ngOnInit(): void {
 
-    this.roleService.getAllBasic(new PageRequest()).then((page: RoleDataPage) => {
-      this.roles = page.content;
-    }).catch(e => {
+    this.roles.init().catch(e => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
@@ -101,6 +100,8 @@ export class UserUpdateFormComponent extends AbstractComponent implements OnInit
     if (this.rolesField.pristine) {
       const roleIds: number[] = [];
       for (const role of this.user.roleList){
+        // A role already on the user may fall outside the first page of options.
+        this.roles.keepSelected(role);
         roleIds.push(role.id);
       }
       this.rolesField.setValue(roleIds);

@@ -4,6 +4,7 @@ import bit.project.server.entity.Customer;
 import bit.project.server.entity.Employee;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +18,11 @@ public interface CustomerDao extends JpaRepository<Customer, Integer>{
 
     @Query("select new Customer (c.id,c.code,c.name) from Customer c")
     Page<Customer> findAllBasic(PageRequest pageRequest);
+
+    @Query("select new Customer (c.id,c.code,c.name) from Customer c " +
+            "where lower(c.code) like concat('%',:search,'%') " +
+            "or lower(c.name) like concat('%',:search,'%')")
+    Page<Customer> searchAllBasic(@Param("search") String search, Pageable pageable);
 
     @Query("select new Customer (c.id,c.code,c.name) from Customer c where c.tocreation >= :dateTime")
     List<Customer> findAllByTocreationAfter(@Param("dateTime")LocalDateTime dateTime);

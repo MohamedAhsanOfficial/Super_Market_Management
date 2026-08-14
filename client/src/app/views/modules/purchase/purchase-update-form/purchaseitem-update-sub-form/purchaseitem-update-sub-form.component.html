@@ -40,7 +40,8 @@
           <mat-label>Item</mat-label>
           <mat-select (ngModelChange)="setUnitprice()" [required]="hasValidations" (focus)="setValidations()" formControlName="item">
             <mat-option [value]="null" selected disabled="">Select an item</mat-option>
-            <mat-option *ngFor="let item of items" [value]="item.id">{{item.name}}</mat-option>
+            <app-select-search [source]="items" placeholder="Type an item name"></app-select-search>
+            <mat-option *ngFor="let item of items.options" [value]="item.id">{{item.name}}</mat-option>
           </mat-select>
           <mat-error *ngIf="itemField.invalid">
             <span *ngIf="itemField.errors.required">Item is required</span>

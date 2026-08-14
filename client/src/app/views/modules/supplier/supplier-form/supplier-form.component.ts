@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {AbstractComponent} from '../../../../shared/abstract-component';
 import {UntypedFormControl, UntypedFormGroup, Validators} from '@angular/forms';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -18,7 +19,7 @@ import {SuppliertypeService} from '../../../../services/suppliertype.service';
 })
 export class SupplierFormComponent extends AbstractComponent implements OnInit {
 
-  suppliertypes: Suppliertype[] = [];
+  suppliertypes = SearchableOptions.fromList<Suppliertype>(() => this.suppliertypeService.getAll());
 
   form = new UntypedFormGroup({
     description: new UntypedFormControl(null, [
@@ -117,9 +118,7 @@ export class SupplierFormComponent extends AbstractComponent implements OnInit {
     this.updatePrivileges();
     if (!this.privilege.add) { return; }
 
-    this.suppliertypeService.getAll().then((suppliertypes) => {
-      this.suppliertypes = suppliertypes;
-    }).catch((e) => {
+    this.suppliertypes.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

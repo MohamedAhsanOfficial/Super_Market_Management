@@ -14,7 +14,8 @@
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Employee</mat-label>
                 <mat-select [disabled]="employeeField.value!=null" formControlName="employee" required [disabled] = "isLate">
-                  <mat-option *ngFor="let employee of employees" [value]="employee.id">{{employee.code}} - {{employee.callingname}}</mat-option>
+                  <app-select-search [source]="employees" placeholder="Type a code or name"></app-select-search>
+                  <mat-option *ngFor="let employee of employees.options" [value]="employee.id">{{employee.code}} - {{employee.callingname}}</mat-option>
                 </mat-select>
                 <mat-error *ngIf="employeeField.invalid">
                   <span *ngIf="employeeField.errors.required">Employee is required</span>

@@ -12,9 +12,9 @@ import {mustMatch} from '../../../../shared/validators/must-match-validator';
 import {UserService} from '../../../../services/user.service';
 import {Role} from '../../../../entities/role';
 import {RoleService} from '../../../../services/role.service';
-import {PageRequest} from '../../../../shared/page-request';
 import {PasswordGenerator} from '../../../../shared/password-generator';
 import {Employee} from '../../../../entities/employee';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 
 @Component({
   selector: 'app-user-form',
@@ -25,9 +25,11 @@ export class UserFormComponent extends AbstractComponent implements OnInit {
   passwordHide = true;
   passwordConfirmHide = true;
 
-  employees: Employee[] = [];
+  employees = new SearchableOptions<Employee>(
+    (pageRequest) => this.userService.getAllNonUserEmployees(pageRequest));
 
-  roles: Role[] = [];
+  roles = new SearchableOptions<Role>(
+    (pageRequest) => this.roleService.getAllBasic(pageRequest));
 
   form = new UntypedFormGroup({
     employee: new UntypedFormControl(),
@@ -74,9 +76,7 @@ export class UserFormComponent extends AbstractComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.roleService.getAllBasic(new PageRequest()).then((roleDataPage) => {
-      this.roles = roleDataPage.content;
-    }).catch((e) => {
+    this.roles.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });
@@ -89,9 +89,7 @@ export class UserFormComponent extends AbstractComponent implements OnInit {
     this.updatePrivileges();
     if (!this.privilege.add) { return; }
 
-    this.userService.getAllNonUserEmployees().then((data) => {
-      this.employees = data;
-    }).catch((e) => {
+    this.employees.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

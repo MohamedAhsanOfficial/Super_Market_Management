@@ -9,7 +9,8 @@
             <mat-form-field appearance="outline" class="w-100">
               <mat-label>Employee</mat-label>
               <mat-select formControlName="employee" required>
-                <mat-option *ngFor="let employee of employees" [value]="employee.id">
+                <app-select-search [source]="employees" placeholder="Type a code or name"></app-select-search>
+                <mat-option *ngFor="let employee of employees.options" [value]="employee.id">
                   {{employee.code + '-' + employee.nametitle.name + ' ' + employee.callingname}}
                 </mat-option>
               </mat-select>
@@ -73,7 +74,8 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Roles</mat-label>
             <mat-select formControlName="roles" required multiple>
-              <mat-option *ngFor="let role of roles" [value]="role.id">
+              <app-select-search [source]="roles" placeholder="Type a role name"></app-select-search>
+              <mat-option *ngFor="let role of roles.options" [value]="role.id">
                 {{role.name}}
               </mat-option>
             </mat-select>

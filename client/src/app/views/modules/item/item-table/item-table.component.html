@@ -28,8 +28,9 @@
               <mat-form-field class="w-100 search-form-field" appearance="outline">
                 <mat-label>Filter by Category</mat-label>
                 <mat-select [formControl]="categoryField" (ngModelChange)="loadData()">
+                  <app-select-search [source]="categories" placeholder="Type a category"></app-select-search>
                   <mat-option [value]="null" selected >Any Category</mat-option>
-                  <mat-option *ngFor="let category of categories" [value]="category.id">{{category.name}}</mat-option>
+                  <mat-option *ngFor="let category of categories.options" [value]="category.id">{{category.name}}</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>
@@ -38,8 +39,9 @@
               <mat-form-field class="w-100 search-form-field" appearance="outline">
                 <mat-label>Filter by Status</mat-label>
                 <mat-select [formControl]="itemstatusField" (ngModelChange)="loadData()">
+                  <app-select-search [source]="itemstatuses" placeholder="Type a status"></app-select-search>
                   <mat-option [value]="null" selected >Any Status</mat-option>
-                  <mat-option *ngFor="let itemstatus of itemstatuses" [value]="itemstatus.id">{{itemstatus.name}}</mat-option>
+                  <mat-option *ngFor="let itemstatus of itemstatuses.options" [value]="itemstatus.id">{{itemstatus.name}}</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>

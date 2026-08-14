@@ -39,8 +39,9 @@
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>Item</mat-label>
           <mat-select (ngModelChange)="setUnitprice()" [required]="hasValidations" (focus)="setValidations()" formControlName="item">
+            <app-select-search [source]="items" placeholder="Type an item code or name"></app-select-search>
             <mat-option [value]="null" selected disabled="">Select an item</mat-option>
-            <ng-container *ngFor="let item of items">
+            <ng-container *ngFor="let item of items.options">
               <mat-option *ngIf="item.qty>0" [value]="item.id">{{item.name}}</mat-option>
             </ng-container>
           </mat-select>

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import {Salary, SalaryDataPage} from '../../../../entities/salary';
 import {Employee} from '../../../../entities/employee';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {UntypedFormControl} from '@angular/forms';
 import {EmployeeService} from '../../../../services/employee.service';
 import {SalaryService} from '../../../../services/salary.service';
@@ -24,7 +25,8 @@ export class SalaryTableComponent extends AbstractComponent implements OnInit {
   pageSize = 5;
   pageIndex = 0;
 
-  employees: Employee[] = [];
+  employees = new SearchableOptions<Employee>(
+    (pageRequest) => this.employeeService.getAllBasic(pageRequest));
 
   codeField = new UntypedFormControl();
   dateField = new UntypedFormControl();
@@ -41,6 +43,10 @@ export class SalaryTableComponent extends AbstractComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
 
+    this.employees.init().catch((e) => {
+      console.log(e);
+      this.snackBar.open('Something is wrong', null, {duration: 2000});
+    });
     await this.loadData();
     this.refreshData();
   }
@@ -59,13 +65,6 @@ export class SalaryTableComponent extends AbstractComponent implements OnInit {
     pageRequest.addSearchCriteria('code', this.codeField.value);
     pageRequest.addSearchCriteria('name', this.dateField.value);
     pageRequest.addSearchCriteria('employee', this.employeeField.value);
-
-    this.employeeService.getAllBasic(new PageRequest()).then((employeeDataPage) => {
-      this.employees = employeeDataPage.content;
-    }).catch((e) => {
-      console.log(e);
-      this.snackBar.open('Something is wrong', null, {duration: 2000});
-    });
 
     this.salaryService.getAll(pageRequest).then((page: SalaryDataPage) => {
       this.salaryDataPage = page;

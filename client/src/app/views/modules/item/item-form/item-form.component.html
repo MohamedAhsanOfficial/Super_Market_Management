@@ -32,7 +32,8 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Category</mat-label>
             <mat-select formControlName="category" required>
-              <mat-option *ngFor="let category of categories" [value]="category.id">{{category.name}}</mat-option>
+              <app-select-search [source]="categories" placeholder="Type a category"></app-select-search>
+              <mat-option *ngFor="let category of categories.options" [value]="category.id">{{category.name}}</mat-option>
             </mat-select>
             <mat-error *ngIf="categoryField.invalid">
               <span *ngIf="categoryField.errors.required">Category is required</span>

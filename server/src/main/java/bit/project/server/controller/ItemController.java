@@ -101,7 +101,10 @@ public class ItemController {
     @GetMapping("/basic")
     public Page<Item> getAllBasic(PageQuery pageQuery, HttpServletRequest request){
         accessControlManager.authorize(request, "No privilege to get all items' basic data", UsecaseList.SHOW_ALL_ITEMS);
-        return itemDao.findAllBasic(PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT));
+        PageRequest pageRequest = PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT);
+        String search = pageQuery.getSearchText();
+        if(search == null) return itemDao.findAllBasic(pageRequest);
+        return itemDao.searchAllBasic(search, pageRequest);
     }
 
     @GetMapping("/basic/{supplierId}")

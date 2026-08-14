@@ -96,7 +96,10 @@ public class SupplierController {
     @GetMapping("/basic")
     public Page<Supplier> getAllBasic(PageQuery pageQuery, HttpServletRequest request){
         accessControlManager.authorize(request, "No privilege to get all suppliers' basic data", UsecaseList.SHOW_ALL_SUPPLIERS);
-        return supplierDao.findAllBasic(PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT));
+        PageRequest pageRequest = PageRequest.of(pageQuery.getPage(), pageQuery.getSize(), DEFAULT_SORT);
+        String search = pageQuery.getSearchText();
+        if(search == null) return supplierDao.findAllBasic(pageRequest);
+        return supplierDao.searchAllBasic(search, pageRequest);
     }
 
     @GetMapping("/{id}")

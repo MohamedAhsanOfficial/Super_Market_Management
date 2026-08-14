@@ -97,6 +97,15 @@ Two independently runnable tiers:
   method re-checks the same privilege server-side
 - `superAdmin` bypasses all checks
 
+**Searching & paging**
+- Every dropdown that picks a record — employee, item, supplier, customer, role — is
+  **type-to-search**: type part of a code or name instead of scrolling the whole table
+- Those searches run **server-side and paged** (25 at a time), so a form opens in one small
+  request no matter how many records exist, and the panel loads the next page as you scroll
+- Short reference lists (gender, civil status, statuses, categories) are loaded once and
+  filtered in the browser; the search box hides itself on lists under 8 options
+- Data tables keep their own filters and `mat-paginator`, unchanged
+
 **Platform**
 - JWT authentication with BCrypt password hashing
 - Account lockout for 5 minutes after 3 failed sign-in attempts
@@ -250,7 +259,8 @@ supermarket-project-pro/
 │       ├── entities/             23 typed models mirroring the API
 │       ├── services/             21 HTTP services, one per resource
 │       ├── shared/               interceptor, TokenManager, LoggedUser,
-│       │                         validators, reusable UI components
+│       │                         validators, reusable UI components,
+│       │                         SearchableOptions + select-search (searchable dropdowns)
 │       └── views/
 │           ├── login/ dashboard/ main-window/ admin-configuration/
 │           └── modules/          item · sale · purchase · customer · supplier
@@ -305,7 +315,27 @@ disabled (`@RepositoryRestResource(exported = false)`), so the controllers are t
 | `/items`, `/customers`, `/suppliers`, `/employees`, `/salaries`, `/users`, `/roles` | same CRUD shape |
 | `/dashboard` | `/recent-sale-count` · `/recent-purchase-count` · `/recent-item-count` · `/recent-customer-count` |
 | `/files`, `/notifications` | uploads with thumbnails · user notifications |
+| `/users/nonuser/employees` | `GET` (paged + searchable) employees who do not have a login yet |
 | `/categories`, `/genders`, `/designations`, `/civilstatuses`, `/nametitles`, `/itemstatuses`, `/supplierstatuses`, `/suppliertypes`, `/employeestatuses`, `/systemmodules` | reference data |
+
+### Paging and search
+
+List endpoints take `page`, `size` and a `query` of `label:value` pairs, comma separated:
+
+```
+GET /employees?page=0&size=20&query=callingname:john,employeestatus:1
+```
+
+The `/basic` endpoints — the trimmed projections that feed dropdowns — additionally accept the
+reserved `searchText` label, which matches the record's code or name:
+
+```
+GET /items/basic?page=0&size=25&query=searchText:milk
+```
+
+Omit `searchText` and you get the first page of everything, which is what earlier callers did,
+so the change is backward compatible. Supported on `/employees/basic`, `/items/basic`,
+`/customers/basic`, `/suppliers/basic`, `/roles/basic` and `/users/nonuser/employees`.
 
 ---
 
@@ -333,6 +363,9 @@ plantuml docs/*.puml
   application cannot run on H2 or another engine without porting them.
 - **JDK 11 only.** The Gradle and Spring Boot versions predate the newer JDK module rules.
 - The client's API base URL is compile-time, not environment-driven.
+- Two dropdown rules — "active suppliers only" on the purchase forms and "in stock only" on the
+  sale forms — are applied per option in the template rather than in SQL, so a page of 25 can
+  render fewer than 25 rows. Pushing them into the query would be the tidier fix.
 - `database.sql` and the JPA entities are not a single source of truth — Hibernate fills the gap.
 - The default credentials committed in `application.properties` are development values.
   Override them with environment variables before deploying anywhere real.

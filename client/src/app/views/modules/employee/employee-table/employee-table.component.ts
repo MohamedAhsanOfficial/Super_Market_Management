@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {SearchableOptions} from '../../../../shared/searchable-options';
 import {UntypedFormControl} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -24,7 +25,7 @@ export class EmployeeTableComponent extends AbstractComponent implements OnInit 
   pageSize = 5;
   pageIndex = 0;
 
-  employeestatuses: Employeestatus[] = [];
+  employeestatuses = SearchableOptions.fromList<Employeestatus>(() => this.employeestatusService.getAll());
 
   codeField = new UntypedFormControl();
   callingnameField = new UntypedFormControl();
@@ -62,9 +63,7 @@ export class EmployeeTableComponent extends AbstractComponent implements OnInit 
     pageRequest.addSearchCriteria('nic', this.nicField.value);
     pageRequest.addSearchCriteria('employeestatus', this.employeestatusField.value);
 
-    this.employeestatusService.getAll().then((employeestatuses) => {
-      this.employeestatuses = employeestatuses;
-    }).catch((e) => {
+    this.employeestatuses.init().catch((e) => {
       console.log(e);
       this.snackBar.open('Something is wrong', null, {duration: 2000});
     });

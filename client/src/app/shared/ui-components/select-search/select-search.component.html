@@ -1,0 +1,22 @@
+<div class="select-search"
+     *ngIf="source?.showSearchBox"
+     (click)="$event.stopPropagation()"
+     (keydown)="onKeydown($event)">
+  <mat-icon class="select-search-icon">search</mat-icon>
+  <input #searchInput
+         type="text"
+         class="select-search-input"
+         autocomplete="off"
+         [attr.placeholder]="placeholder"
+         (input)="onInput(searchInput.value)"/>
+  <button *ngIf="searchInput?.value"
+          type="button"
+          class="select-search-clear"
+          aria-label="Clear search"
+          (click)="clear()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<div class="select-search-status" *ngIf="source?.loading">Searching&#x2026;</div>
+<div class="select-search-status" *ngIf="source?.isEmpty && !source?.loading">No matching records</div>

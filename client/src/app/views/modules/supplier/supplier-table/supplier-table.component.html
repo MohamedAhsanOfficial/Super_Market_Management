@@ -28,8 +28,9 @@
               <mat-form-field class="w-100 search-form-field" appearance="outline">
                 <mat-label>Filter by Type</mat-label>
                 <mat-select [formControl]="suppliertypeField" (ngModelChange)="loadData()">
+                  <app-select-search [source]="suppliertypes" placeholder="Type a type"></app-select-search>
                   <mat-option [value]="null" selected >Any Type</mat-option>
-                  <mat-option *ngFor="let suppliertype of suppliertypes" [value]="suppliertype.id">{{suppliertype.name}}</mat-option>
+                  <mat-option *ngFor="let suppliertype of suppliertypes.options" [value]="suppliertype.id">{{suppliertype.name}}</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>
@@ -38,8 +39,9 @@
               <mat-form-field class="w-100 search-form-field" appearance="outline">
                 <mat-label>Filter by Status</mat-label>
                 <mat-select [formControl]="supplierstatusField" (ngModelChange)="loadData()">
+                  <app-select-search [source]="supplierstatuses" placeholder="Type a status"></app-select-search>
                   <mat-option [value]="null" selected >Any Status</mat-option>
-                  <mat-option *ngFor="let supplierstatus of supplierstatuses" [value]="supplierstatus.id">{{supplierstatus.name}}</mat-option>
+                  <mat-option *ngFor="let supplierstatus of supplierstatuses.options" [value]="supplierstatus.id">{{supplierstatus.name}}</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>
