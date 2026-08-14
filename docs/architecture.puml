@@ -1,0 +1,107 @@
+@startuml supermarket_architecture
+title Supermarket Management System - How the whole system works
+
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam componentStyle rectangle
+skinparam ArrowColor #555555
+skinparam package {
+  BackgroundColor #FAFAFA
+  BorderColor #AAAAAA
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #777777
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #777777
+}
+
+actor "Administrator\nManager / Cashier" as Human
+
+package "BROWSER - Angular 15 SPA (port 4200)" as CLIENT {
+  rectangle "Views\nlogin, admin-configuration, dashboard,\nmain-window + 9 CRUD modules:\nitem, sale, purchase, customer, supplier,\nemployee, salary, user, role" as Views
+  rectangle "LoggedUser (in memory)\ncan(usecaseId) / canSome(...)\nhides menus, buttons and routes\nthe user has no privilege for" as LoggedUser
+  rectangle "21 feature services\nsale.service, item.service, ...\n(one per resource)" as NgServices
+  rectangle "ApiManager\nBASE_URL = localhost:8080" as ApiManager
+  rectangle "HTTP Interceptor\nattaches the Authorization header\non 401 -> destroys token and\nopens session-timeout dialog" as NgInterceptor
+  rectangle "TokenManager\nlocalStorage key 'clientToken'" as TokenManager
+}
+
+package "SPRING BOOT API (port 8080, JDK 11)" as SERVER {
+
+  rectangle "RequestInterceptor\npreHandle:  writes permissive CORS headers\nafterCompletion: writes one Servicelog row\nper request (url, method, status, ip, token)" as ReqInterceptor
+
+  rectangle "24 REST Controllers\nSaleController, ItemController,\nPurchaseController, UserController,\nAuthenticationController,\nConfigurationController,\nDashboardController, FileController, ..." as Controllers
+
+  rectangle "AccessControlManager\n[authenticate]  parse JWT, load Token row,\ncheck status ACTIVE and expiry\n(6 h unless 'remember me')\n[authorize]  user -> roles -> usecases;\nsuperAdmin bypasses all checks\n[getToken]  BCrypt check;\n3 failures lock the user for 5 min" as ACM
+
+  rectangle "Helpers\nCodeGenerator (SALE00001...)\nPageHelper, PersistHelper,\nFileHelper / ImageHelper" as Helpers
+
+  rectangle "DAO layer - Spring Data JPA\n26 JpaRepository interfaces\n@RepositoryRestResource(exported=false)\nso only the controllers are public" as DAOs
+
+  rectangle "Hibernate / JPA\nddl-auto=update creates the 12 business\ntables that database.sql never defined" as Hibernate
+
+  package "Run-once at startup" as BOOT {
+    rectangle "Seeder\nscans @SeedClass classes and\ninserts reference data\n(46 usecases, genders, statuses...)" as Seeder
+    rectangle "TriggerInjector\nscans Trigger classes and issues\nCREATE TRIGGER for all 6 triggers" as TrigInj
+  }
+
+  rectangle "ROPCheckingSchedule\n@Scheduled cron 21:00 Asia/Colombo\nfinds items whose qty fell below\ntheir rop (re-order point)" as Schedule
+}
+
+database "MySQL 8 - sampleprodb" as DB {
+  rectangle "AUTH / CORE  (16 tables from database.sql)\nuser, role, usecase, roleusecase, userrole,\ntoken, employee, file, notification,\nservicelog, systemmodule, gender, ..." as CoreTables
+  rectangle "BUSINESS  (13 tables created by Hibernate)\nitem, category, itemstatus,\nsale, saleitem, purchase, purchaseitem,\ncustomer, supplier, supplierstatus,\nsuppliertype, salary" as BizTables
+  rectangle "6 AFTER-triggers keep item.qty correct\nsaleitem     INS: qty -= NEW   DEL: qty += OLD\npurchaseitem INS: qty += NEW   DEL: qty -= OLD" as Triggers
+}
+
+cloud "smtp.gmail.com\npassword-reset mail" as Mail
+
+' ---- client internal flow ----
+Human --> Views : uses the UI
+Views --> LoggedUser : ask "can I see this?"
+Views --> NgServices : call
+NgServices --> ApiManager : build URL
+NgServices --> NgInterceptor : every HttpClient call
+NgInterceptor --> TokenManager : read stored JWT
+
+' ---- the wire ----
+NgInterceptor --> ReqInterceptor : HTTPS/JSON + Authorization header
+
+' ---- server internal flow ----
+ReqInterceptor --> Controllers : forward
+Controllers --> ACM : authorize(request, USECASE_ID)
+ACM --> DAOs : load Token, User, Roles, Usecases
+Controllers --> Helpers : codes, paging, files
+Controllers --> DAOs : read / write entities
+DAOs --> Hibernate
+Hibernate --> DB : SQL
+ReqInterceptor --> DAOs : save Servicelog (audit trail)
+
+Seeder --> DB : seed reference rows
+TrigInj --> DB : CREATE TRIGGER x6
+Schedule --> DAOs : nightly low-stock scan
+Controllers --> Mail : send reset mail
+
+BizTables .up.> Triggers : fire on saleitem /\npurchaseitem changes
+Triggers .up.> BizTables : UPDATE item SET qty = ...
+
+note right of ACM
+  Authorisation is enforced **twice**:
+  the SPA hides what you cannot do,
+  and every controller method re-checks
+  the same usecase id server-side.
+  The UI check is convenience only.
+end note
+
+note bottom of BOOT
+  Application.main() runs these after the
+  context starts. Both are wrapped in
+  try/catch, so a failure here leaves the
+  app "started" but with no data and no
+  triggers - check stderr on first boot.
+end note
+
+@enduml

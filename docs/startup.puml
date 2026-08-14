@@ -1,0 +1,73 @@
+@startuml supermarket_startup
+title Cold start on an empty machine - what has to happen, in order
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #777777
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+start
+
+:Operator loads database.sql into MySQL;
+note right
+  Creates the database and only the
+  **16** auth / core tables.
+  The 12 business tables are NOT in
+  this file - they exist only as
+  JPA entities.
+end note
+
+:gradlew bootRun  (JDK 11 pinned in gradle.properties);
+note right
+  Gradle 6.6.1 + Boot 2.3 cannot
+  build on a newer JDK.
+end note
+
+:Spring context starts\nHikari pool connects to sampleprodb;
+
+:Hibernate runs with ddl-auto=update;
+note right
+  Creates the missing business tables
+  (item, sale, saleitem, purchase,
+  purchaseitem, customer, supplier...).
+  Without this, everything below fails.
+end note
+
+:Tomcat listens on 8080\n"Started Application";
+
+fork
+  :Seeder.seed();
+  :SET FOREIGN_KEY_CHECKS = 0\ndelete + reinsert every @SeedClass table;
+  :46 usecases, genders, statuses,\ndesignations, ... inserted;
+  :SET FOREIGN_KEY_CHECKS = 1;
+fork again
+  :TriggerInjector.inject();
+  :scan Trigger classes ->\nDROP + CREATE 6 triggers;
+end fork
+
+if (a table was missing?) then (yes)
+  :caught by try/catch in Application.main\nprints "Seeder failed: ..." to stderr;
+  #FFDDDD:App still reports "Started"\nbut has no data and no triggers;
+  stop
+else (no)
+endif
+
+:Client:  npm start  ->  SPA on 4200;
+
+:SPA calls  HEAD /configuration;
+
+if (a super user exists?) then (no - fresh DB)
+  :503 Service Unavailable;
+  :SPA routes to\nAdministrator Registration Form;
+  :operator sets the admin password;
+  :POST /configuration creates user\n"Administrator" + returns a token;
+else (yes)
+  :200 OK;
+  :SPA routes to the login page;
+endif
+
+:Normal operation\n(see request-lifecycle diagram);
+
+stop
+
+@enduml

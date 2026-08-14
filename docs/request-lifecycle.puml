@@ -1,0 +1,89 @@
+@startuml supermarket_request_lifecycle
+title Login, then a privileged write - POST /sales
+
+skinparam shadowing false
+skinparam sequenceMessageAlign direction
+skinparam ParticipantBorderColor #777777
+skinparam ParticipantBackgroundColor #FFFFFF
+
+actor Cashier
+participant "Angular\nView" as View
+participant "Interceptor\n+ TokenManager" as Intc
+participant "RequestInterceptor" as RI
+participant "AuthenticationController\n/ SaleController" as Ctrl
+participant "AccessControlManager" as ACM
+participant "DAO / Hibernate" as DAO
+database "MySQL" as DB
+
+== 1. Login ==
+Cashier -> View : username + password
+View -> Intc : POST /authentication
+note right of Intc : no token yet,\nrequest sent unmodified
+Intc -> RI : HTTP
+RI -> Ctrl : forward (CORS headers set)
+Ctrl -> ACM : getToken(loginRequest)
+ACM -> DAO : find user by username
+DAO -> DB : SELECT
+ACM -> ACM : BCrypt.checkpw(...)
+
+alt password wrong
+  ACM -> DAO : failedattempts + 1\n(3rd failure -> status LOCKED, 5 min)
+  ACM --> Ctrl : AuthenticationFailedException
+else password correct
+  ACM -> DAO : INSERT token row\n(status ACTIVE, expires in 6 h\nunless "remember me")
+  ACM --> Ctrl : ClientToken (signed JWT)
+end
+
+Ctrl --> RI : 200 + ClientToken
+RI -> DAO : INSERT servicelog row
+RI --> Intc : response
+Intc -> Intc : TokenManager.setToken()\n-> localStorage
+View -> View : load LoggedUser.usecases\nso the menu only shows\nwhat this role may do
+
+== 2. Privileged write ==
+Cashier -> View : add a sale (items + qty)
+View -> Intc : POST /sales  { saleitems }
+Intc -> Intc : attach  Authorization: JWT
+Intc -> RI : HTTP
+RI -> Ctrl : forward
+Ctrl -> ACM : authorize(request, ADD_SALE)
+
+ACM -> ACM : parse JWT -> token id
+ACM -> DAO : load Token
+DAO -> DB : SELECT
+alt token missing / not ACTIVE / expired
+  ACM -> DAO : mark token EXPIRED
+  ACM --> Ctrl : 401
+  Ctrl --> Intc : 401
+  Intc -> Intc : destroy token +\nshow timeout dialog
+else token valid
+  ACM -> DAO : user -> roles -> usecases
+  alt user is superAdmin
+    ACM --> Ctrl : allowed (all checks skipped)
+  else usecase ADD_SALE granted
+    ACM --> Ctrl : allowed
+  else not granted
+    ACM --> Ctrl : NoPrivilegeException (403)
+  end
+end
+
+Ctrl -> Ctrl : CodeGenerator -> "SALE00001"
+Ctrl -> DAO : save Sale + Saleitem rows
+DAO -> DB : INSERT saleitem
+
+DB -> DB : **trigger saleitem_insert**\nUPDATE item SET qty = qty - NEW.qty
+note right of DB
+  Stock is never decremented by Java.
+  The database triggers own item.qty,
+  which is why the app must run on
+  MySQL and not on H2.
+end note
+
+DAO --> Ctrl : saved
+Ctrl --> RI : 200
+RI -> DAO : INSERT servicelog row
+RI --> Intc : response
+Intc --> View : refresh table
+View --> Cashier : sale recorded, stock reduced
+
+@enduml
