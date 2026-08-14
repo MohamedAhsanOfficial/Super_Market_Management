@@ -344,26 +344,6 @@ GET /items/basic?page=0&size=25&query=searchText:milk
 Omit `searchText` and you get the first page of everything, which is what earlier callers did,
 so the change is backward compatible. Supported on `/employees/basic`, `/items/basic`,
 `/customers/basic`, `/suppliers/basic`, `/roles/basic` and `/users/nonuser/employees`.
-
----
-
-## Documentation
-
-| File | What it shows |
-|---|---|
-| [`RUNNING.md`](RUNNING.md) | Condensed setup and troubleshooting notes |
-| [`docs/architecture.puml`](docs/architecture.puml) ([rendered](docs/Architecture.png)) | Every moving part of the system and how they connect |
-| [`docs/request-lifecycle.puml`](docs/request-lifecycle.puml) | Login, a searchable dropdown, then a privileged `POST /sales`, down to the stock trigger |
-| [`docs/startup.puml`](docs/startup.puml) | What happens between `main()` and a usable application |
-| [`er.mwb`](er.mwb) | MySQL Workbench ER model |
-
-`docs/Architecture.png` is a pre-rendered export of `architecture.puml`, embedded above; re-render
-it after editing the source. Render the other two diagrams with any PlantUML tool, e.g.:
-
-```bash
-plantuml docs/*.puml
-```
-
 ---
 
 ## Known limitations
