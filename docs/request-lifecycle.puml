@@ -1,5 +1,5 @@
 @startuml supermarket_request_lifecycle
-title Login, then a privileged write - POST /sales
+title Login, a searchable dropdown, then a privileged write - POST /sales
 
 skinparam shadowing false
 skinparam sequenceMessageAlign direction
@@ -10,8 +10,9 @@ actor Cashier
 participant "Angular\nView" as View
 participant "Interceptor\n+ TokenManager" as Intc
 participant "RequestInterceptor" as RI
-participant "AuthenticationController\n/ SaleController" as Ctrl
+participant "AuthenticationController\n/ ItemController\n/ SaleController" as Ctrl
 participant "AccessControlManager" as ACM
+participant "ItemDao" as ItemDAO
 participant "DAO / Hibernate" as DAO
 database "MySQL" as DB
 
@@ -40,7 +41,32 @@ RI --> Intc : response
 Intc -> Intc : TokenManager.setToken()\n-> localStorage
 View -> View : load LoggedUser.usecases\nso the menu only shows\nwhat this role may do
 
-== 2. Privileged write ==
+== 2. Populate a searchable dropdown (Item picker) ==
+Cashier -> View : open "New Sale" form,\ntype into the Item field
+View -> View : app-select-search debounces\nkeystrokes 300ms, calls\nSearchableOptions.search(term)
+View -> Intc : GET /items/basic\n?page=0&size=25&query=searchText:TERM
+Intc -> Intc : attach  Authorization: JWT
+Intc -> RI : HTTP
+RI -> Ctrl : forward
+Ctrl -> ACM : authorize(request, SHOW_ALL_ITEMS)
+ACM --> Ctrl : allowed
+Ctrl -> Ctrl : PageQuery.getSearchText()\n-> "term" (non-null)
+Ctrl -> ItemDAO : searchAllBasic("term", pageable)
+ItemDAO -> DB : SELECT ... WHERE code/name LIKE %term%\nLIMIT 25
+ItemDAO --> Ctrl : Page<Item>
+Ctrl --> RI : 200 + page
+RI -> DAO : INSERT servicelog row
+RI --> Intc : response
+Intc --> View : SearchableOptions.options = page.content
+View -> View : selected item (if any) is kept\nin the list even if it no longer\nmatches the new search term
+note right of View
+  Scrolling the panel near the bottom
+  calls SearchableOptions.loadMore(),
+  which repeats this request with
+  page+1 and appends the results.
+end note
+
+== 3. Privileged write ==
 Cashier -> View : add a sale (items + qty)
 View -> Intc : POST /sales  { saleitems }
 Intc -> Intc : attach  Authorization: JWT

@@ -67,6 +67,14 @@ else (yes)
 endif
 
 :Normal operation\n(see request-lifecycle diagram);
+note right
+  Dropdown searches (item, employee,
+  customer, supplier, role pickers) are
+  plain GET /*/basic reads handled by
+  PageQuery.getSearchText() at request
+  time - they need no extra setup here
+  and don't touch schema or triggers.
+end note
 
 stop
 

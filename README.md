@@ -131,6 +131,11 @@ Spring Validation · Spring Mail · JJWT 0.9.1 · Lombok · MySQL Connector 8 ·
 
 ## Architecture
 
+![Architecture diagram](docs/Architecture.png)
+
+<details>
+<summary>Text version</summary>
+
 ```
                  Browser
         ┌──────────────────────────┐
@@ -162,7 +167,10 @@ Spring Validation · Spring Mail · JJWT 0.9.1 · Lombok · MySQL Connector 8 ·
                                             └─────────────────────────────────────┘
 ```
 
-Rendered PlantUML sources live in [`docs/`](docs) — see [Documentation](#documentation).
+</details>
+
+The PlantUML source behind the diagram above, plus two more covering login/request flow and cold
+startup, live in [`docs/`](docs) — see [Documentation](#documentation).
 
 ---
 
@@ -344,12 +352,13 @@ so the change is backward compatible. Supported on `/employees/basic`, `/items/b
 | File | What it shows |
 |---|---|
 | [`RUNNING.md`](RUNNING.md) | Condensed setup and troubleshooting notes |
-| [`docs/architecture.puml`](docs/architecture.puml) | Every moving part of the system and how they connect |
-| [`docs/request-lifecycle.puml`](docs/request-lifecycle.puml) | Login, then a privileged `POST /sales`, down to the stock trigger |
+| [`docs/architecture.puml`](docs/architecture.puml) ([rendered](docs/Architecture.png)) | Every moving part of the system and how they connect |
+| [`docs/request-lifecycle.puml`](docs/request-lifecycle.puml) | Login, a searchable dropdown, then a privileged `POST /sales`, down to the stock trigger |
 | [`docs/startup.puml`](docs/startup.puml) | What happens between `main()` and a usable application |
 | [`er.mwb`](er.mwb) | MySQL Workbench ER model |
 
-Render the diagrams with any PlantUML tool, e.g.:
+`docs/Architecture.png` is a pre-rendered export of `architecture.puml`, embedded above; re-render
+it after editing the source. Render the other two diagrams with any PlantUML tool, e.g.:
 
 ```bash
 plantuml docs/*.puml

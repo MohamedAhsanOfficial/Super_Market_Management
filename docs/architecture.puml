@@ -22,6 +22,7 @@ actor "Administrator\nManager / Cashier" as Human
 
 package "BROWSER - Angular 15 SPA (port 4200)" as CLIENT {
   rectangle "Views\nlogin, admin-configuration, dashboard,\nmain-window + 9 CRUD modules:\nitem, sale, purchase, customer, supplier,\nemployee, salary, user, role" as Views
+  rectangle "SearchableOptions + app-select-search\nbacks every record-picking dropdown\nserver mode: debounced type-to-search,\n25/page, loads more on panel scroll\n(employees, items, customers, suppliers, roles)\nlocal mode: one-shot load, filtered in the\nbrowser (genders, statuses, categories, ...)" as SearchSelect
   rectangle "LoggedUser (in memory)\ncan(usecaseId) / canSome(...)\nhides menus, buttons and routes\nthe user has no privilege for" as LoggedUser
   rectangle "21 feature services\nsale.service, item.service, ...\n(one per resource)" as NgServices
   rectangle "ApiManager\nBASE_URL = localhost:8080" as ApiManager
@@ -39,7 +40,7 @@ package "SPRING BOOT API (port 8080, JDK 11)" as SERVER {
 
   rectangle "Helpers\nCodeGenerator (SALE00001...)\nPageHelper, PersistHelper,\nFileHelper / ImageHelper" as Helpers
 
-  rectangle "DAO layer - Spring Data JPA\n26 JpaRepository interfaces\n@RepositoryRestResource(exported=false)\nso only the controllers are public" as DAOs
+  rectangle "DAO layer - Spring Data JPA\n26 JpaRepository interfaces\n@RepositoryRestResource(exported=false)\nso only the controllers are public\nfindAllBasic / searchAllBasic pairs on Employee,\nItem, Customer, Supplier, Role, User dao's\nback the paged, searchable dropdown endpoints" as DAOs
 
   rectangle "Hibernate / JPA\nddl-auto=update creates the 12 business\ntables that database.sql never defined" as Hibernate
 
@@ -51,9 +52,9 @@ package "SPRING BOOT API (port 8080, JDK 11)" as SERVER {
   rectangle "ROPCheckingSchedule\n@Scheduled cron 21:00 Asia/Colombo\nfinds items whose qty fell below\ntheir rop (re-order point)" as Schedule
 }
 
-database "MySQL 8 - sampleprodb" as DB {
-  rectangle "AUTH / CORE  (16 tables from database.sql)\nuser, role, usecase, roleusecase, userrole,\ntoken, employee, file, notification,\nservicelog, systemmodule, gender, ..." as CoreTables
-  rectangle "BUSINESS  (13 tables created by Hibernate)\nitem, category, itemstatus,\nsale, saleitem, purchase, purchaseitem,\ncustomer, supplier, supplierstatus,\nsuppliertype, salary" as BizTables
+package "MySQL 8 - sampleprodb" as DB {
+  database "AUTH / CORE\n(16 tables from database.sql)\nuser, role, usecase, roleusecase, userrole,\ntoken, employee, file, notification,\nservicelog, systemmodule, gender, ..." as CoreTables
+  database "BUSINESS\n(13 tables created by Hibernate)\nitem, category, itemstatus,\nsale, saleitem, purchase, purchaseitem,\ncustomer, supplier, supplierstatus,\nsuppliertype, salary" as BizTables
   rectangle "6 AFTER-triggers keep item.qty correct\nsaleitem     INS: qty -= NEW   DEL: qty += OLD\npurchaseitem INS: qty += NEW   DEL: qty -= OLD" as Triggers
 }
 
@@ -62,6 +63,8 @@ cloud "smtp.gmail.com\npassword-reset mail" as Mail
 ' ---- client internal flow ----
 Human --> Views : uses the UI
 Views --> LoggedUser : ask "can I see this?"
+Views --> SearchSelect : open a dropdown / type a search
+SearchSelect --> NgServices : getAllBasic(pageRequest)
 Views --> NgServices : call
 NgServices --> ApiManager : build URL
 NgServices --> NgInterceptor : every HttpClient call
@@ -77,16 +80,27 @@ ACM --> DAOs : load Token, User, Roles, Usecases
 Controllers --> Helpers : codes, paging, files
 Controllers --> DAOs : read / write entities
 DAOs --> Hibernate
-Hibernate --> DB : SQL
+Hibernate --> CoreTables : SQL
+Hibernate --> BizTables : SQL
 ReqInterceptor --> DAOs : save Servicelog (audit trail)
 
-Seeder --> DB : seed reference rows
-TrigInj --> DB : CREATE TRIGGER x6
+Seeder --> CoreTables : seed reference rows
+TrigInj --> Triggers : CREATE TRIGGER x6
 Schedule --> DAOs : nightly low-stock scan
 Controllers --> Mail : send reset mail
 
 BizTables .up.> Triggers : fire on saleitem /\npurchaseitem changes
 Triggers .up.> BizTables : UPDATE item SET qty = ...
+
+note right of SearchSelect
+  A page request becomes
+  ?page=0&size=25&query=searchText:TERM
+  PageQuery.getSearchText() on the server
+  routes /basic controllers to searchAllBasic(...)
+  instead of findAllBasic(...); no term means
+  "first page of everything", so old callers
+  of these endpoints keep working unchanged.
+end note
 
 note right of ACM
   Authorisation is enforced **twice**:
