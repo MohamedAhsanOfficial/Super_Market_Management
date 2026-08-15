@@ -339,7 +339,7 @@ reserved `searchText` label, which matches the record's code or name:
 ```
 GET /items/basic?page=0&size=25&query=searchText:milk
 ```
-
+---
 Omit `searchText` and you get the first page of everything, which is what earlier callers did,
 so the change is backward compatible. Supported on `/employees/basic`, `/items/basic`,
 `/customers/basic`, `/suppliers/basic`, `/roles/basic` and `/users/nonuser/employees`.
