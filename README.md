@@ -131,43 +131,42 @@ Spring Validation · Spring Mail · JJWT 0.9.1 · Lombok · MySQL Connector 8 ·
 
 ## Architecture
 
-![Architecture diagram](docs/Architecture.png)
-
-<details>
-<summary>Text version</summary>
 
 ```
-                 Browser
-        ┌──────────────────────────┐
-        │  Angular 15 SPA  :4200   │
-        │  views → services →      │
-        │  ApiManager → interceptor│──── Authorization: <JWT> ────┐
-        │  TokenManager (localStorage)                            │
-        └──────────────────────────┘                              │
-                                                                  ▼
-                                            ┌─────────────────────────────────────┐
-                                            │  Spring Boot API  :8080             │
-                                            │                                     │
-                                            │  RequestInterceptor  (CORS + audit) │
-                                            │  24 REST controllers                │
-                                            │  AccessControlManager (authn/authz) │
-                                            │  Helpers (codes, paging, files)     │
-                                            │  26 Spring Data JPA repositories    │
-                                            │                                     │
-                                            │  On boot: Seeder + TriggerInjector  │
-                                            │  Scheduled: nightly ROP check       │
-                                            └─────────────────────────────────────┘
-                                                                  │
-                                                                  ▼
-                                            ┌─────────────────────────────────────┐
-                                            │  MySQL 8 — sampleprodb              │
-                                            │  16 auth/core tables (database.sql) │
-                                            │  13 business tables (Hibernate DDL) │
-                                            │  6 triggers own item.qty            │
-                                            └─────────────────────────────────────┘
+                     Browser
+        ┌─────────────────────────────────────┐
+        │  Angular 15 SPA  :4200              │
+        │  views → services →                 │
+        │  ApiManager → interceptor           │
+        │  TokenManager (localStorage)        │                              
+        └─────────────────────────────────────┘                              
+                        │            
+                Authorization: <JWT>                                                  
+                        │
+                        ▼
+        ┌─────────────────────────────────────┐
+        │  Spring Boot API  :8080             │
+        │                                     │
+        │  RequestInterceptor  (CORS + audit) │
+        │  24 REST controllers                │
+        │  AccessControlManager (authn/authz) │
+        │  Helpers (codes, paging, files)     │
+        │  26 Spring Data JPA repositories    │
+        │                                     │
+        │  On boot: Seeder + TriggerInjector  │
+        │  Scheduled: nightly ROP check       │
+        └─────────────────────────────────────┘
+                          │
+                          ▼
+        ┌─────────────────────────────────────┐
+        │  MySQL 8 — sampleprodb              │
+        │  16 auth/core tables (database.sql) │
+        │  13 business tables (Hibernate DDL) │
+        │  6 triggers own item.qty            │
+        └─────────────────────────────────────┘
 ```
 
-</details>
+
 
 The PlantUML source behind the diagram above, plus two more covering login/request flow and cold
 startup, live in [`docs/`](docs) — see [Documentation](#documentation).
